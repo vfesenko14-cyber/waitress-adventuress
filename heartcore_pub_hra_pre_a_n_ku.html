@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HeartCore Pub: Staň sa čašníčkou v pube</title>
+    <!-- Retro pixel font z Google Fonts s fallbackom -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-wall: #2b1810;
+            --brick-dark: #1f110b;
+            --brick-light: #3d2217;
+            --wood-dark: #3a1f10;
+            --wood-mid: #5c3317;
+            --wood-light: #8b5a2b;
+            --wood-highlight: #a6713e;
+            --gold: #ffcc00;
+            --gold-dark: #cc9900;
+            --cream: #fff8e7;
+            --red-neon: #ff3b5c;
+            --green-ok: #4cd137;
+            --blue-info: #00a8ff;
+            --pixel-border: 4px solid #120905;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            background-color: #120905;
+            color: var(--cream);
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            overflow-x: hidden;
+        }
+
+        /* Retro tehlové pozadie pubu */
+        .pub-wrapper {
+            width: 100%;
+            max-width: 1024px;
+            min-height: 100vh;
+            background-color: var(--bg-wall);
+            background-image: 
+                linear-gradient(335deg, var(--brick-dark) 23px, transparent 23px),
+                linear-gradient(155deg, var(--brick-dark) 23px, transparent 23px),
+                linear-gradient(335deg, var(--brick-light) 23px, transparent 23px),
+                linear-gradient(155deg, var(--brick-light) 23px, transparent 23px);
+            background-size: 58px 58px;
+            background-position: 0px 2px, 4px 35px, 29px 31px, 34px 6px;
+            border-left: var(--pixel-border);
+            border-right: var(--pixel-border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 0 40px rgba(0,0,0,0.9);
+            position: relative;
+        }
+
+        /* Horná lišta - Štatistiky a názov */
+        .top-hud {
+            background: linear-gradient(180deg, #1f1008 0%, #2e180c 100%);
+            border-bottom: var(--pixel-border);
+            padding: 10px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .pub-sign {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .neon-heart {
+            color: var(--red-neon);
+            font-size: 24px;
+            text-shadow: 0 0 8px var(--red-neon), 0 0 16px #ff0033;
+            animation: pulseHeart 1.5s infinite alternate;
+        }
+
+        @keyframes pulseHeart {
+            from { transform: scale(1); opacity: 0.9; }
+            to { transform: scale(1.15); opacity: 1; }
+        }
+
+        .pub-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 13px;
+            color: var(--gold);
+            text-shadow: 2px 2px 0px #000, 0 0 10px rgba(255, 204, 0, 0.5);
+            line-height: 1.3;
+        }
+
+        .pub-subtitle {
+            font-size: 15px;
+            color: #d7ccc8;
+        }
+
+        .stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .stat-box {
+            background: #140a05;
+            border: 3px solid var(--wood-light);
+            padding: 4px 10px;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 82px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #bcaaa4;
+            text-transform: uppercase;
+            line-height: 1;
+        }
+
+        .stat-val {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 12px;
+            color: var(--gold);
+            margin-top: 4px;
+        }
+
+        .stat-val.tips {
+            color: var(--green-ok);
+        }
+
+        .stat-val.mood {
+            color: #ff6b81;
+        }
+
+        .hud-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .retro-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            background: var(--wood-mid);
+            color: var(--cream);
+            border: 3px solid #120905;
+            box-shadow: inset 0 3px 0 var(--wood-highlight), 0 3px 0 #120905;
+            padding: 8px 10px;
+            cursor: pointer;
+            transition: transform 0.08s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .retro-btn:active {
+            transform: translateY(2px);
+            box-shadow: inset 0 1px 0 var(--wood-highlight), 0 1px 0 #120905;
+        }
+
+        .retro-btn.gold {
+            background: #b8860b;
+            box-shadow: inset 0 3px 0 #ffd700, 0 3px 0 #120905;
+            color: #120905;
+        }
+
+        /* Oblasť zákazníkov (Hore) */
+        .customers-zone {
+            flex: 1;
+            min-height: 230px;
+            padding: 14px 10px 8px 10px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            align-items: end;
+            position: relative;
+        }
+
+        @media (max-width: 768px) {
+            .customers-zone {
+                grid-template-columns: repeat(2, 1fr);
+                min-height: 330px;
+            }
+            .pub-title { font-size: 11px; }
+        }
+
+        .customer-slot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            height: 100%;
+            position: relative;
+        }
+
+        .customer-card {
+            width: 100%;
+            max-width: 225px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .customer-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .customer-card.highlight-match .order-bubble {
+            border-color: var(--green-ok);
+            box-shadow: 0 0 12px rgba(76, 209, 55, 0.7);
+        }
+
+        /* Stály zákazník (Štamgast) */
+        .customer-card.is-regular .order-bubble {
+            border-color: var(--gold);
+            background: #fffbeb;
+            box-shadow: 0 0 14px rgba(255, 204, 0, 0.55), 0 4px 0 rgba(0,0,0,0.6);
+        }
+
+        .regular-badge {
+            display: inline-block;
+            width: 100%;
+            text-align: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            background: linear-gradient(90deg, #b8860b, #ffd700, #b8860b);
+            color: #120905;
+            padding: 3px 4px;
+            border-radius: 3px;
+            margin-bottom: 4px;
+            border: 1px solid #120905;
+        }
+
+        .regular-quote {
+            font-size: 13px;
+            font-style: italic;
+            color: #7f4f24;
+            text-align: center;
+            margin-bottom: 4px;
+            line-height: 1.1;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.7) translateY(20px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        /* Bublina s objednávkou */
+        .order-bubble {
+            background: var(--cream);
+            color: #1a100a;
+            border: 4px solid #120905;
+            border-radius: 8px;
+            padding: 6px 8px;
+            width: 100%;
+            position: relative;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.6);
+            margin-bottom: 8px;
+        }
+
+        .order-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: #120905 transparent transparent transparent;
+        }
+
+        .customer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+            font-weight: bold;
+            border-bottom: 2px dashed #bcaaa4;
+            padding-bottom: 2px;
+            margin-bottom: 5px;
+        }
+
+        .patience-timer {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            padding: 2px 4px;
+            border-radius: 3px;
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .patience-timer.warn {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .patience-timer.danger {
+            background: #ffebee;
+            color: #c62828;
+            animation: blink 0.6s infinite alternate;
+        }
+
+        @keyframes blink {
+            from { opacity: 1; }
+            to { opacity: 0.4; }
+        }
+
+        .patience-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: #d7ccc8;
+            border: 1px solid #120905;
+            margin-bottom: 6px;
+            overflow: hidden;
+        }
+
+        .patience-bar-fill {
+            height: 100%;
+            background: var(--green-ok);
+            transition: width 0.5s linear, background-color 0.5s;
+        }
+
+        .order-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            justify-content: center;
+        }
+
+        .order-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #efe6d5;
+            border: 2px solid #8d6e63;
+            border-radius: 4px;
+            padding: 2px 5px;
+            font-size: 15px;
+            font-weight: bold;
+            color: #2b1810;
+        }
+
+        .order-chip.ready-to-serve {
+            background: #dcedc8;
+            border-color: #388e3c;
+            box-shadow: 0 0 6px #8bc34a;
+        }
+
+        /* Pixel-art postavička zákazníka */
+        .customer-avatar {
+            width: 64px;
+            height: 58px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            position: relative;
+        }
+
+        .empty-stool {
+            width: 54px;
+            height: 18px;
+            background: var(--wood-mid);
+            border: 3px solid #120905;
+            border-radius: 4px 4px 0 0;
+            opacity: 0.45;
+        }
+
+        /* STRED: Barový pult, Ruky / Tácka a Drez */
+        .bar-counter-section {
+            background: linear-gradient(180deg, var(--wood-highlight) 0%, var(--wood-light) 14%, var(--wood-mid) 15%, var(--wood-dark) 100%);
+            border-top: var(--pixel-border);
+            border-bottom: var(--pixel-border);
+            padding: 12px 14px;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.5);
+        }
+
+        .counter-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .carrier-switch {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .carrier-badge {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            background: #1a0d06;
+            color: var(--gold);
+            padding: 6px 10px;
+            border: 2px solid var(--wood-highlight);
+        }
+
+        .sink-btn {
+            background: #37474f;
+            color: #eceff1;
+            box-shadow: inset 0 3px 0 #607d8b, 0 3px 0 #120905;
+        }
+
+        .sink-btn.active-trash {
+            background: #c62828;
+            box-shadow: inset 0 3px 0 #ff5252, 0 3px 0 #120905;
+            animation: pulseHeart 0.7s infinite alternate;
+        }
+
+        /* Sloty na pulte / tácke */
+        .tray-area {
+            background: rgba(18, 9, 5, 0.55);
+            border: 3px solid #1a0d06;
+            border-radius: 6px;
+            padding: 8px;
+            min-height: 82px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            transition: all 0.2s ease;
+        }
+
+        .tray-area.is-tray-mode {
+            background: linear-gradient(180deg, #455a64 0%, #263238 100%);
+            border: 4px solid #90a4ae;
+            box-shadow: inset 0 0 12px rgba(0,0,0,0.8);
+        }
+
+        .drink-slot {
+            width: 78px;
+            height: 68px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 2px dashed rgba(255, 248, 231, 0.28);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .drink-slot.filled {
+            background: #2b1810;
+            border: 3px solid var(--gold);
+            box-shadow: 0 3px 0 #120905;
+        }
+
+        .drink-slot.filled:hover {
+            transform: scale(1.06);
+        }
+
+        .drink-slot .slot-name {
+            font-size: 13px;
+            line-height: 1;
+            text-align: center;
+            margin-top: 2px;
+            color: var(--cream);
+            max-width: 72px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .quality-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            padding: 2px 4px;
+            border-radius: 3px;
+            border: 1px solid #000;
+        }
+
+        .q-perfect { background: var(--green-ok); color: #000; }
+        .q-foamy { background: #ff9800; color: #000; }
+
+        /* SPODOK: Výčap a Miešací pultík */
+        .station-section {
+            background: #1f110a;
+            padding: 12px 14px 16px 14px;
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 820px) {
+            .station-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .station-panel {
+            background: #2b1810;
+            border: 4px solid #120905;
+            box-shadow: inset 0 2px 0 var(--wood-mid);
+            border-radius: 6px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: var(--gold);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 6 Píp na výčape */
+        .taps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .tap-btn {
+            background: linear-gradient(180deg, #4e342e 0%, #3e2723 100%);
+            border: 3px solid #120905;
+            box-shadow: inset 0 2px 0 #795548, 0 3px 0 #120905;
+            border-radius: 6px;
+            padding: 6px 4px;
+            color: var(--cream);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.08s;
+        }
+
+        .tap-btn:active {
+            transform: translateY(2px);
+        }
+
+        .tap-btn.tapping-active {
+            border-color: var(--gold);
+            background: #5d4037;
+        }
+
+        .tap-handle {
+            width: 14px;
+            height: 24px;
+            border-radius: 4px 4px 2px 2px;
+            border: 2px solid #120905;
+            margin-bottom: 4px;
+            position: relative;
+        }
+
+        .tap-handle::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 3px;
+            width: 4px;
+            height: 6px;
+            background: #cfd8dc;
+        }
+
+        .tap-name {
+            font-size: 15px;
+            font-weight: bold;
+            line-height: 1.05;
+        }
+
+        .tap-price {
+            font-size: 13px;
+            color: var(--gold);
+        }
+
+        /* Minihra čapovania */
+        .tapping-minigame {
+            margin-top: 10px;
+            background: #140a05;
+            border: 3px solid var(--wood-light);
+            border-radius: 6px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .gauge-wrapper {
+            flex: 1;
+        }
+
+        .gauge-label {
+            font-size: 15px;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .gauge-bar {
+            width: 100%;
+            height: 20px;
+            background: #26160c;
+            border: 3px solid #000;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Cieľová zelená zóna ideálnej peny */
+        .gauge-sweetspot {
+            position: absolute;
+            left: 68%;
+            width: 20%;
+            height: 100%;
+            background: rgba(76, 209, 55, 0.35);
+            border-left: 2px dashed var(--green-ok);
+            border-right: 2px dashed var(--green-ok);
+            z-index: 2;
+        }
+
+        .gauge-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #f39c12, #f1c40f);
+            position: relative;
+            z-index: 1;
+        }
+
+        .gauge-fill::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 6px;
+            height: 100%;
+            background: #ffffff;
+        }
+
+        /* Miešací pultík */
+        .mixer-area {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .quick-recipes-bar {
+            background: #140a05;
+            border: 2px solid var(--wood-light);
+            border-radius: 5px;
+            padding: 5px 8px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 5px 10px;
+            font-size: 14px;
+            color: #e0d6cc;
+        }
+
+        .quick-recipes-bar span strong {
+            color: var(--gold);
+        }
+
+        .ingredients-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .ing-btn {
+            background: #372218;
+            border: 2px solid #120905;
+            box-shadow: inset 0 2px 0 #5d4037, 0 2px 0 #120905;
+            border-radius: 5px;
+            padding: 6px 2px;
+            color: var(--cream);
+            font-family: 'VT323', monospace;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            line-height: 1;
+        }
+
+        .ing-btn:active {
+            transform: translateY(2px);
+        }
+
+        .ing-icon {
+            font-size: 18px;
+            margin-bottom: 2px;
+        }
+
+        .shaker-box {
+            background: #140a05;
+            border: 3px solid var(--wood-light);
+            border-radius: 6px;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .shaker-slots {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 16px;
+        }
+
+        .shaker-pill {
+            background: #2b1810;
+            border: 2px solid #8d6e63;
+            padding: 3px 8px;
+            border-radius: 4px;
+            min-width: 74px;
+            text-align: center;
+            color: var(--gold);
+        }
+
+        /* Plávajúce texty (sprepitné, upozornenia) */
+        .floating-toast {
+            position: fixed;
+            pointer-events: none;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 12px;
+            color: var(--gold);
+            text-shadow: 2px 2px 0 #000;
+            z-index: 100;
+            animation: floatUp 1.3s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.9); opacity: 1; }
+            100% { transform: translateY(-45px) scale(1.05); opacity: 0; }
+        }
+
+        /* Modálne okno - Receptár a Návod */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 200;
+        }
+
+        .modal-backdrop.hidden {
+            display: none;
+        }
+
+        .modal-card {
+            background: var(--bg-wall);
+            border: 4px solid var(--gold);
+            box-shadow: 0 0 30px rgba(0,0,0,0.9);
+            border-radius: 8px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--wood-light);
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+
+        .modal-header h2 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 14px;
+            color: var(--gold);
+        }
+
+        .recipe-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 10px 0 16px 0;
+        }
+
+        @media (max-width: 520px) {
+            .recipe-list { grid-template-columns: 1fr; }
+        }
+
+        .recipe-item {
+            background: #1a0d06;
+            border: 2px solid var(--wood-light);
+            padding: 8px;
+            border-radius: 5px;
+        }
+
+        .recipe-title {
+            color: var(--gold);
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .guide-text p {
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        /* Štýly pre úvodnú obrazovku (Krok 1), Pravidlá (Krok 2) a Poďakovanie */
+        .welcome-card {
+            max-width: 640px;
+            border-color: var(--gold);
+            background: linear-gradient(180deg, #2b1810 0%, #1c0f09 100%);
+            text-align: center;
+        }
+
+        .welcome-badge {
+            display: inline-block;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            background: #140a05;
+            color: var(--red-neon);
+            border: 2px solid var(--red-neon);
+            padding: 5px 10px;
+            margin-bottom: 12px;
+            text-shadow: 0 0 6px rgba(255, 59, 92, 0.6);
+        }
+
+        .welcome-quote {
+            background: rgba(20, 10, 5, 0.75);
+            border: 3px solid var(--wood-light);
+            border-radius: 6px;
+            padding: 14px 16px;
+            font-size: 21px;
+            line-height: 1.4;
+            color: var(--cream);
+            margin: 12px 0 16px 0;
+            text-align: left;
+        }
+
+        .wait-note {
+            color: #ffe082;
+            font-size: 18px;
+            margin-bottom: 14px;
+            min-height: 24px;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .rules-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            text-align: left;
+            margin: 12px 0;
+        }
+
+        .rule-box {
+            background: #140a05;
+            border: 2px solid var(--wood-light);
+            border-radius: 5px;
+            padding: 9px 12px;
+            font-size: 19px;
+            line-height: 1.3;
+        }
+
+        .rule-box strong {
+            color: var(--gold);
+        }
+
+        .milestone-card {
+            max-width: 600px;
+            border-color: var(--gold);
+            background: linear-gradient(180deg, #2b1810 0%, #2a1218 100%);
+            text-align: center;
+        }
+
+        .reward-heart {
+            font-size: 64px;
+            line-height: 1.1;
+            margin: 8px 0 12px 0;
+            display: inline-block;
+            filter: drop-shadow(0 0 14px rgba(255, 59, 92, 0.85));
+            animation: pulseHeart 0.9s infinite alternate;
+        }
+
+        .reward-summary-box {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+
+        .reward-stat-pill {
+            background: #140a05;
+            border: 2px solid var(--gold);
+            border-radius: 5px;
+            padding: 8px 14px;
+            font-size: 19px;
+            color: var(--cream);
+        }
+
+        .status-banner {
+            text-align: center;
+            font-size: 16px;
+            color: #ffe082;
+            background: rgba(0,0,0,0.45);
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="pub-wrapper">
+    <!-- HORNÁ LIŠTA: Názov pubu a štatistiky smeny -->
+    <header class="top-hud">
+        <div class="pub-sign">
+            <span class="neon-heart">♥</span>
+            <div>
+                <div class="pub-title">HEARTCORE PUB</div>
+                <div class="pub-subtitle">Staň sa čašníčkou v pube • Pohodová smena</div>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-box">
+                <span class="stat-label">Stoly</span>
+                <span class="stat-val" id="stat-served">0</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Tržba</span>
+                <span class="stat-val" id="stat-earned">0.00€</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Tringelt</span>
+                <span class="stat-val tips" id="stat-tips">0.00€</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Nálada</span>
+                <span class="stat-val mood" id="stat-mood">100%</span>
+            </div>
+        </div>
+
+        <div class="hud-btns">
+            <button class="retro-btn" id="btn-sound" title="Zapnúť / vypnúť retro zvuky">🔊 ZVUK</button>
+            <button class="retro-btn" id="btn-rules" title="Zobraziť pravidlá hry">❓ PRAVIDLÁ</button>
+            <button class="retro-btn gold" id="btn-help">📖 RECEPTÁR</button>
+        </div>
+    </header>
+
+    <!-- ZÓNA ZÁKAZNÍKOV (Hore) -->
+    <main class="customers-zone" id="customers-zone">
+        <!-- Generované dynamicky cez JS (4 miesta pri bare) -->
+    </main>
+
+    <!-- STRED: BAROVÝ PULT, RUKY / TÁCKA A DREZ -->
+    <section class="bar-counter-section">
+        <div class="status-banner" id="status-msg">
+            Vitaj v HeartCore Pube! Klikni na pípu alebo namiešaj drink a klikni na hosťa.
+        </div>
+
+        <div class="counter-controls">
+            <div class="carrier-switch">
+                <span class="carrier-badge" id="carrier-label">👐 RUKY (MAX 2)</span>
+                <button class="retro-btn" id="btn-toggle-tray">🔄 VZIAŤ TÁCKU (8)</button>
+            </div>
+
+            <button class="retro-btn sink-btn" id="btn-trash-mode" title="Klikni pre režim vylievania alebo klikni na drink na pulte">
+                🚰 VYLIAŤ DO DREZU
+            </button>
+        </div>
+
+        <div class="tray-area" id="tray-area">
+            <!-- Sloty na nápoje (2 alebo 8) -->
+        </div>
+    </section>
+
+    <!-- SPODOK: VÝČAP SO 6 PÍPAMI A BAROVÝ PULTÍK NA MIEŠANÉ DRINKY -->
+    <section class="station-section">
+        <!-- ĽAVÝ PANEL: VÝČAP -->
+        <div class="station-panel">
+            <div class="panel-title">
+                <span>🍺 VÝČAP (6 PÍP)</span>
+                <span style="color:#bcaaa4; font-family:'VT323'; font-size:16px;">Zastav v zelenej zóne!</span>
+            </div>
+
+            <div class="taps-grid" id="taps-grid">
+                <!-- 6 píp generovaných cez JS -->
+            </div>
+
+            <!-- Minihra čapovania -->
+            <div class="tapping-minigame">
+                <div class="gauge-wrapper">
+                    <div class="gauge-label">
+                        <span id="tap-current-name">Vyber pípu hore...</span>
+                        <span id="tap-percent">0%</span>
+                    </div>
+                    <div class="gauge-bar">
+                        <div class="gauge-sweetspot" title="Ideálna pena (68% - 88%)"></div>
+                        <div class="gauge-fill" id="tap-gauge-fill"></div>
+                    </div>
+                </div>
+                <button class="retro-btn gold" id="btn-stop-tap" disabled>⏹ ZASTAVIŤ</button>
+            </div>
+        </div>
+
+        <!-- PRAVÝ PANEL: MIEŠANÉ DRINKY -->
+        <div class="station-panel">
+            <div class="panel-title">
+                <span>🍹 MIEŠACÍ PULT (2 SUROVINY)</span>
+                <span style="color:#bcaaa4; font-family:'VT323'; font-size:16px;">Klikni na 2 prísady</span>
+            </div>
+
+            <div class="mixer-area">
+                <div class="quick-recipes-bar" title="Rýchly ťahák kombinácií miešaných drinkov">
+                    <span>🍑 <strong>Peach Tea:</strong> Tatratea + Pepsi</span>
+                    <span>🥃 <strong>Cuba Libre:</strong> Rum + Kofola</span>
+                    <span>🍸 <strong>Gin Tonic:</strong> Gin + Tonic</span>
+                    <span>🍊 <strong>Screwdriver:</strong> Vodka + Džús</span>
+                </div>
+
+                <div class="ingredients-grid" id="ingredients-grid">
+                    <!-- 8 surovín -->
+                </div>
+
+                <div class="shaker-box">
+                    <div class="shaker-slots">
+                        <span>🍸 Šejker:</span>
+                        <span class="shaker-pill" id="shaker-slot-1">---</span>
+                        <span>+</span>
+                        <span class="shaker-pill" id="shaker-slot-2">---</span>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button class="retro-btn" id="btn-clear-shaker" title="Vyprázdniť šejker">✖</button>
+                        <button class="retro-btn gold" id="btn-mix-drink">✨ NAMIEŠAŤ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- MODÁLNE OKNO: AKO HRAŤ & RECEPTÁR -->
+<div class="modal-backdrop hidden" id="help-modal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h2>📖 RECEPTÁR & PRAVIDLÁ PUBU</h2>
+            <button class="retro-btn" id="btn-close-help">ZAVRIEŤ ✖</button>
+        </div>
+        <div class="guide-text">
+            <p><strong>Ako obsluhovať v HeartCore Pube:</strong></p>
+            <p>1. <strong>Čapovanie:</strong> Klikni na pípu. Spustí sa plnenie pohára – klikni na <strong>ZASTAVIŤ</strong> (alebo znova na pípu), keď je ukazovateľ v <strong>zelenej zóne</strong> pre perfektnú penu a maximálny tringelt!</p>
+            <p>2. <strong>Miešané drinky:</strong> Vyber presne <strong>2 suroviny</strong> podľa receptára nižšie a klikni na <strong>NAMIEŠAŤ</strong>.</p>
+            <p>3. <strong>Ruky vs. Tácka:</strong> Bez tácky unesieš <strong>2 nápoje</strong>. Klikni na <em>VZIAŤ TÁCKU</em> a odnesieš až <strong>8 nápojov</strong> naraz!</p>
+            <p>4. <strong>Podávanie a drez:</strong> Klikni na zákazníka, aby si mu odovzdala objednané drinky. Ak sa pomýliš, zapni <em>VYLIAŤ DO DREZU</em> a klikni na pokazený nápoj.</p>
+
+            <h3 style="color:var(--gold); margin-top:12px; font-size:20px;">🍹 Receptár miešaných drinkov:</h3>
+            <div class="recipe-list">
+                <div class="recipe-item">
+                    <div class="recipe-title">🍑 Peach Tea (4.50€)</div>
+                    <div>Tatratea Peach + Pepsi</div>
+                </div>
+                <div class="recipe-item">
+                    <div class="recipe-title">🥃 Cuba Libre (4.20€)</div>
+                    <div>Rum + Kofola</div>
+                </div>
+                <div class="recipe-item">
+                    <div class="recipe-title">🍸 Gin Tonic (4.30€)</div>
+                    <div>Gin + Tonic</div>
+                </div>
+                <div class="recipe-item">
+                    <div class="recipe-title">🍊 Screwdriver (4.00€)</div>
+                    <div>Vodka + Džús</div>
+                </div>
+            </div>
+            <p style="font-size:16px; color:#bcaaa4;">Čas smeny je neobmedzený. Každý hosť počká až 3 minúty (180s) – čím skôr ho obslúžiš, tým vyšší tringelt ti nechá!</p>
+        </div>
+    </div>
+</div>
+
+<!-- KROK 1: ÚVODNÁ OBRAZOVKA S POZDRAVOM OD VALÉRII -->
+<div class="modal-backdrop" id="intro-modal">
+    <div class="modal-card welcome-card">
+        <div class="welcome-badge">♥ HEARTCORE PUB • OSOBNÉ POZVANIE ♥</div>
+        <h2 style="font-family:'Press Start 2P', monospace; font-size:15px; color:var(--gold); line-height:1.4;">
+            VITAJ ZA BAROM!
+        </h2>
+        <div class="welcome-quote">
+            „Ahoj! Dnes ťa zoznámim s kúskom môjho študentského života – toto je <strong>HeartCore Pub</strong>, kde pracujem ako čašníčka a barmanka. Si pripravený ponoriť sa do tejto atmosféry?“
+        </div>
+        <div class="wait-note" id="intro-wait-msg"></div>
+        <div class="modal-actions">
+            <button class="retro-btn gold" id="btn-intro-yes">🍺 ÁNO, SOM PRIPRAVENÝ!</button>
+            <button class="retro-btn" id="btn-intro-wait">⏳ EŠTE CHVÍĽU POČKÁM</button>
+        </div>
+    </div>
+</div>
+
+<!-- KROK 2: PRAVIDLÁ HRY A AKO NA TO -->
+<div class="modal-backdrop hidden" id="rules-modal">
+    <div class="modal-card welcome-card">
+        <div class="welcome-badge">📋 KROK 2 • PRAVIDLÁ SMENY</div>
+        <h2 style="font-family:'Press Start 2P', monospace; font-size:14px; color:var(--gold); line-height:1.4;">
+            AKO TO U NÁS FUNGUJE
+        </h2>
+        <div class="rules-grid">
+            <div class="rule-box">
+                👋 <strong>Obsluha zákazníkov:</strong> Klikni na zákazníka pri bare, aby si mu odovzdal hotové nápoje z jeho objednávky. Hostia počkajú <strong>3 minúty (180 s)</strong> a čas smeny nie je obmedzený.
+            </div>
+            <div class="rule-box">
+                🍹 <strong>Miešané drinky:</strong> Vyber <strong>2 správne suroviny</strong> podľa Receptára (Peach Tea, Cuba Libre, Gin Tonic, Screwdriver) a klikni na <strong>Namiešať</strong>.
+            </div>
+            <div class="rule-box">
+                🍽️ <strong>Ruky vs. Tácka:</strong> V rukách odnesieš max. <strong>2 nápoje</strong>, po prepnutí na tácku až <strong>8 nápojov</strong> naraz.
+            </div>
+            <div class="rule-box">
+                👋 <strong>Obsluha zákazníkov:</strong> Klikni na zákazníka pri bare, aby si mu odovzdal hotové nápoje z jeho objednávky. Hostia počkajú <strong>2 minúty (120 s)</strong> a čas smeny nie je obmedzený.
+            </div>
+            <div class="rule-box" style="border-color: var(--gold);">
+                ⭐ <strong>Stály zákazník:</strong> Každý tretí zákazník bude <strong>stálym zákazníkom (štamgastom)</strong> – obslúž ho dobre, aby si získal <strong>ešte viac sprepitného (2× tringelt) a dobrú náladu</strong>!
+            </div>
+            <div class="rule-box" style="border-color: var(--green-ok);">
+                🎁 <strong>Špeciálna odmena:</strong> Ak sa ti podarí obslúžiť <strong>viac ako 3 stoly</strong>, dostaneš odmenu!
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="retro-btn gold" id="btn-start-shift">🚀 PREJSŤ K HRE (ZAČAŤ SMENU)</button>
+        </div>
+    </div>
+</div>
+
+<!-- ODMENA PO OBSLÚŽENÍ VIAC AKO 3 STOLOV (4. STÔL) -->
+<div class="modal-backdrop hidden" id="milestone-modal">
+    <div class="modal-card milestone-card">
+        <div class="welcome-badge" style="color:var(--gold); border-color:var(--gold);">
+            🎁 ODMENA ZA VIAC AKO 3 OBSLÚŽENÉ STOLY! 🎁
+        </div>
+        <div class="reward-heart">❤️</div>
+        <h2 style="font-family:'Press Start 2P', monospace; font-size:14px; color:var(--gold); line-height:1.4;">
+            ZASLÚŽENÁ ODMENA!
+        </h2>
+        <div class="welcome-quote" style="border-color: var(--red-neon); text-align: center;">
+            „Ďakujeme za snahu a čas, ktorý si nám venoval – tvoje sprepitné a vďaka od zákazníkov“
+        </div>
+        <div class="reward-summary-box">
+            <div class="reward-stat-pill">💰 Tvoje sprepitné: <strong style="color:var(--green-ok);" id="reward-tips-val">0.00€</strong></div>
+            <div class="reward-stat-pill">😊 Dobrá nálada: <strong style="color:#ff6b81;" id="reward-mood-val">100%</strong></div>
+        </div>
+        <div class="modal-actions">
+            <button class="retro-btn gold" id="btn-continue-shift">🍻 POKRAČOVAŤ V SMENE</button>
+            <button class="retro-btn" id="btn-milestone-rules">❓ ZOBRAZIŤ PRAVIDLÁ</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// --- 1. KONFIGURÁCIA MENU, SUROVÍN A RECEPTÁRA ---
+const TAPS_MENU = [
+    { id: 'gambrinus10', name: '10° Gambrinus', short: '10° Gamb.', price: 2.20, color: '#f1c40f' },
+    { id: 'kozel11', name: '11° Kozel', short: '11° Kozel', price: 2.40, color: '#e67e22' },
+    { id: 'pilsner12', name: '12° Pilsner', short: '12° Pilsner', price: 2.90, color: '#f39c12' },
+    { id: 'saris12', name: '12° Tmavé Šariš', short: '12° Šariš', price: 2.60, color: '#3e2723' },
+    { id: 'kofola', name: 'Kofola čapovaná', short: 'Kofola', price: 1.90, color: '#4e342e' },
+    { id: 'birell', name: 'Birell Pomelo-Grep', short: 'Birell PG', price: 2.30, color: '#ff7043' }
+];
+
+const MIXED_DRINKS = [
+    { id: 'peach_tea', name: 'Peach Tea', short: 'Peach Tea', price: 4.50, color: '#ff8a65', ingredients: ['tatratea', 'pepsi'] },
+    { id: 'cuba_libre', name: 'Cuba Libre', short: 'Cuba Libre', price: 4.20, color: '#5d4037', ingredients: ['rum', 'kofola_mix'] },
+    { id: 'gin_tonic', name: 'Gin Tonic', short: 'Gin Tonic', price: 4.30, color: '#81d4fa', ingredients: ['gin', 'tonic'] },
+    { id: 'screwdriver', name: 'Screwdriver', short: 'Screwdriver', price: 4.00, color: '#ffca28', ingredients: ['vodka', 'dzus'] }
+];
+
+const ALL_DRINKS = [...TAPS_MENU, ...MIXED_DRINKS];
+
+const INGREDIENTS = [
+    { id: 'tatratea', name: 'Tatratea', icon: '🍑' },
+    { id: 'pepsi', name: 'Pepsi', icon: '🥤' },
+    { id: 'rum', name: 'Rum', icon: '🥃' },
+    { id: 'kofola_mix', name: 'Kofola', icon: '🟤' },
+    { id: 'gin', name: 'Gin', icon: '🍸' },
+    { id: 'tonic', name: 'Tonic', icon: '🫧' },
+    { id: 'vodka', name: 'Vodka', icon: '❄️' },
+    { id: 'dzus', name: 'Džús', icon: '🍊' }
+];
+
+const CUSTOMER_NAMES = [
+    'Marek', 'Lucia', 'Jakub', 'Nina', 'Tomáš', 'Peťa', 'Dávid', 'Katka', 'Filip', 'Simona', 'Robo', 'Zuzka'
+];
+
+const REGULAR_QUOTES = [
+    '„Nazdar! Ako obvykle, prosím!“',
+    '„Ahoj! Dnes mám chuť na klasiku.“',
+    '„Čauko! Už sa teším na vašu obsluhu.“',
+    '„Zdravím! Dám si svoje obľúbené.“'
+];
+
+const AVATAR_STYLES = [
+    { hair: '#3e2723', skin: '#ffccbc', shirt: '#1e88e5' },
+    { hair: '#fbc02d', skin: '#ffe0b2', shirt: '#e53935' },
+    { hair: '#212121', skin: '#d7ccc8', shirt: '#43a047' },
+    { hair: '#8d6e63', skin: '#ffccbc', shirt: '#8e24aa' },
+    { hair: '#d84315', skin: '#ffe0b2', shirt: '#fb8c00' }
+];
+
+let uidCounter = 1;
+
+// --- 2. RETRO ZVUKOVÝ ENGINE (Web Audio API) ---
+class RetroSoundEngine {
+    constructor() {
+        this.enabled = true;
+        this.ctx = null;
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+                this.ctx = new AudioCtx();
+            }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    playTone(freq, type = 'square', duration = 0.1, volume = 0.1, slideFreq = null) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        try {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            if (slideFreq) {
+                osc.frequency.exponentialRampToValueAtTime(slideFreq, this.ctx.currentTime + duration);
+            }
+            gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {
+            // Ignorujeme prípadné blokovanie audia prehliadačom pred interakciou
+        }
+    }
+
+    playClick() {
+        this.playTone(520, 'square', 0.05, 0.08);
+    }
+
+    playPourTick(progress) {
+        const pitch = 240 + progress * 3.5;
+        this.playTone(pitch, 'triangle', 0.05, 0.06);
+    }
+
+    playPerfect() {
+        this.playTone(587.33, 'square', 0.09, 0.1);
+        setTimeout(() => this.playTone(880, 'square', 0.16, 0.1), 80);
+    }
+
+    playMix() {
+        this.playTone(330, 'triangle', 0.07, 0.1);
+        setTimeout(() => this.playTone(440, 'triangle', 0.07, 0.1), 70);
+        setTimeout(() => this.playTone(660, 'square', 0.14, 0.1), 140);
+    }
+
+    playCoin() {
+        this.playTone(987.77, 'square', 0.09, 0.1);
+        setTimeout(() => this.playTone(1318.51, 'square', 0.25, 0.12), 85);
+    }
+
+    playFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, idx) => {
+            setTimeout(() => this.playTone(n, 'square', 0.16, 0.11), idx * 100);
+        });
+    }
+
+    playTrash() {
+        this.playTone(220, 'sawtooth', 0.25, 0.1, 65);
+    }
+
+    playError() {
+        this.playTone(160, 'square', 0.18, 0.1, 110);
+    }
+}
+
+const sfx = new RetroSoundEngine();
+
+// --- 3. STAV HRY ---
+const state = {
+    gameStarted: false,
+    milestoneShown: false,
+    customerSpawnCount: 0,
+    servedCount: 0,
+    earnedMoney: 0,
+    tipsMoney: 0,
+    moodScore: 100,
+    hasTray: false,
+    trashMode: false,
+    carriedDrinks: [],
+    customers: [null, null, null, null],
+    tapping: {
+        active: false,
+        drink: null,
+        progress: 0,
+        timerId: null
+    },
+    shaker: []
+};
+
+// --- 4. POMOCNÉ UI FUNKCIE ---
+function setStatus(text) {
+    const el = document.getElementById('status-msg');
+    if (el) el.textContent = text;
+}
+
+function spawnFloatingToast(text, x, y, color = '#ffcc00') {
+    const toast = document.createElement('div');
+    toast.className = 'floating-toast';
+    toast.textContent = text;
+    toast.style.left = `${Math.max(16, Math.min(window.innerWidth - 240, x - 70))}px`;
+    toast.style.top = `${Math.max(20, y - 10)}px`;
+    toast.style.color = color;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 1300);
+}
+
+function getDrinkGlassSVG(color, quality = 'perfect') {
+    const foamHeight = quality === 'foamy' ? 6 : 3;
+    return `
+    <svg width="28" height="32" viewBox="0 0 14 16" style="image-rendering: pixelated;">
+        <rect x="3" y="2" width="8" height="12" fill="#eceff1" opacity="0.35"/>
+        <rect x="4" y="${3 + foamHeight}" width="6" height="${10 - foamHeight}" fill="${color}"/>
+        <rect x="4" y="3" width="6" height="${foamHeight}" fill="#ffffff"/>
+        <rect x="3" y="2" width="1" height="12" fill="#cfd8dc"/>
+        <rect x="10" y="2" width="1" height="12" fill="#cfd8dc"/>
+        <rect x="3" y="14" width="8" height="1" fill="#cfd8dc"/>
+        <rect x="11" y="5" width="2" height="6" fill="none" stroke="#cfd8dc" stroke-width="1"/>
+    </svg>`;
+}
+
+function getCustomerAvatarSVG(styleIdx, patienceRatio, isRegular = false) {
+    const st = AVATAR_STYLES[styleIdx % AVATAR_STYLES.length];
+    let mouth = `<rect x="7" y="9" width="2" height="1" fill="#3e2723"/>`;
+    if (patienceRatio > 0.5) {
+        mouth = `<rect x="6" y="8" width="1" height="1" fill="#3e2723"/><rect x="7" y="9" width="2" height="1" fill="#3e2723"/><rect x="9" y="8" width="1" height="1" fill="#3e2723"/>`;
+    } else if (patienceRatio < 0.25) {
+        mouth = `<rect x="6" y="9" width="4" height="1" fill="#b71c1c"/>`;
+    }
+
+    const crownSVG = isRegular ? `
+        <rect x="5" y="0" width="6" height="1" fill="#ffcc00"/>
+        <rect x="5" y="-1" width="1" height="1" fill="#ffcc00"/>
+        <rect x="7" y="-1" width="2" height="1" fill="#ffcc00"/>
+        <rect x="10" y="-1" width="1" height="1" fill="#ffcc00"/>
+    ` : '';
+
+    return `
+    <svg width="60" height="58" viewBox="0 -2 16 17" style="image-rendering: pixelated;">
+        ${crownSVG}
+        <rect x="4" y="1" width="8" height="3" fill="${st.hair}"/>
+        <rect x="3" y="2" width="2" height="5" fill="${st.hair}"/>
+        <rect x="11" y="2" width="2" height="5" fill="${st.hair}"/>
+        <rect x="5" y="3" width="6" height="7" fill="${st.skin}"/>
+        <rect x="6" y="5" width="1" height="2" fill="#120905"/>
+        <rect x="9" y="5" width="1" height="2" fill="#120905"/>
+        ${mouth}
+        <rect x="3" y="10" width="10" height="5" fill="${st.shirt}"/>
+        <rect x="6" y="10" width="4" height="2" fill="${st.skin}"/>
+    </svg>`;
+}
+
+function updateStatsUI() {
+    document.getElementById('stat-served').textContent = state.servedCount;
+    document.getElementById('stat-earned').textContent = `${state.earnedMoney.toFixed(2)}€`;
+    document.getElementById('stat-tips').textContent = `${state.tipsMoney.toFixed(2)}€`;
+    document.getElementById('stat-mood').textContent = `${state.moodScore}%`;
+}
+
+// --- 5. RUKY (2) VS. TÁCKA (8) A PULT ---
+function getMaxCapacity() {
+    return state.hasTray ? 8 : 2;
+}
+
+function addDrinkToCarrier(drinkObj) {
+    const maxCap = getMaxCapacity();
+    if (state.carriedDrinks.length >= maxCap) {
+        sfx.playError();
+        if (!state.hasTray) {
+            setStatus('Ruky máš plné (max 2 nápoje)! Vezmi si tácku pre až 8 nápojov.');
+        } else {
+            setStatus('Tácka je plná (max 8 nápojov)! Najprv obslúž zákazníkov.');
+        }
+        return false;
+    }
+
+    state.carriedDrinks.push({
+        uid: uidCounter++,
+        drinkId: drinkObj.id,
+        name: drinkObj.name,
+        short: drinkObj.short,
+        price: drinkObj.price,
+        color: drinkObj.color,
+        quality: drinkObj.quality || 'perfect'
+    });
+
+    renderTray();
+    renderCustomers();
+    return true;
+}
+
+function renderTray() {
+    const trayArea = document.getElementById('tray-area');
+    const carrierLabel = document.getElementById('carrier-label');
+    const toggleBtn = document.getElementById('btn-toggle-tray');
+    const maxCap = getMaxCapacity();
+
+    if (state.hasTray) {
+        trayArea.classList.add('is-tray-mode');
+        carrierLabel.textContent = `🍽️ TÁCKA (${state.carriedDrinks.length}/${maxCap})`;
+        toggleBtn.textContent = '👐 ODLOŽIŤ TÁCKU (2)';
+    } else {
+        trayArea.classList.remove('is-tray-mode');
+        carrierLabel.textContent = `👐 RUKY (${state.carriedDrinks.length}/${maxCap})`;
+        toggleBtn.textContent = '🍽️ VZIAŤ TÁCKU (8)';
+    }
+
+    trayArea.innerHTML = '';
+
+    for (let i = 0; i < maxCap; i++) {
+        const drink = state.carriedDrinks[i];
+        const slot = document.createElement('div');
+        slot.className = `drink-slot ${drink ? 'filled' : ''}`;
+
+        if (drink) {
+            const badgeText = drink.quality === 'perfect' ? 'TOP' : 'PENA';
+            const badgeClass = drink.quality === 'perfect' ? 'q-perfect' : 'q-foamy';
+            slot.innerHTML = `
+                <span class="quality-badge ${badgeClass}">${badgeText}</span>
+                ${getDrinkGlassSVG(drink.color, drink.quality)}
+                <span class="slot-name">${drink.short}</span>
+            `;
+            slot.title = `${drink.name} — klikni pre vyliatie do drezu`;
+            slot.addEventListener('click', () => {
+                state.carriedDrinks.splice(i, 1);
+                sfx.playTrash();
+                setStatus(`Nápoj ${drink.name} bol vyliaty do drezu.`);
+                renderTray();
+                renderCustomers();
+            });
+        } else {
+            slot.innerHTML = `<span style="font-size:13px; color:rgba(255,255,255,0.35);">Voľné</span>`;
+        }
+
+        trayArea.appendChild(slot);
+    }
+}
+
+// --- 6. LOGIKA ZÁKAZNÍKOV ---
+function spawnCustomer() {
+    const emptyIndices = state.customers
+        .map((c, idx) => (c === null ? idx : -1))
+        .filter(idx => idx !== -1);
+
+    if (emptyIndices.length === 0) return;
+
+    state.customerSpawnCount++;
+    const isRegular = (state.customerSpawnCount % 3 === 0);
+
+    const slotIdx = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+    const orderCount = Math.floor(Math.random() * 4) + 1;
+    const items = [];
+
+    for (let i = 0; i < orderCount; i++) {
+        const randomDrink = ALL_DRINKS[Math.floor(Math.random() * ALL_DRINKS.length)];
+        items.push({
+            drinkId: randomDrink.id,
+            short: randomDrink.short,
+            price: randomDrink.price,
+            color: randomDrink.color
+        });
+    }
+
+    const custName = CUSTOMER_NAMES[Math.floor(Math.random() * CUSTOMER_NAMES.length)];
+    const regularQuote = REGULAR_QUOTES[Math.floor(Math.random() * REGULAR_QUOTES.length)];
+
+    state.customers[slotIdx] = {
+        id: uidCounter++,
+        name: custName,
+        isRegular: isRegular,
+        quote: regularQuote,
+        avatarIdx: Math.floor(Math.random() * AVATAR_STYLES.length),
+        maxPatience: 180,
+        patience: 180,
+        items: items
+    };
+
+    if (isRegular) {
+        sfx.playTone(880, 'triangle', 0.14, 0.09, 1174);
+        setStatus(`⭐ Prišiel stály zákazník ${custName}! Obslúž ho dobre pre 2× tringelt a dobrú náladu.`);
+    }
+
+    renderCustomers();
+}
+
+function renderCustomers() {
+    const zone = document.getElementById('customers-zone');
+    zone.innerHTML = '';
+
+    state.customers.forEach((cust, idx) => {
+        const slotDiv = document.createElement('div');
+        slotDiv.className = 'customer-slot';
+
+        if (!cust) {
+            slotDiv.innerHTML = `<div class="empty-stool" title="Voľné miesto pri bare"></div>`;
+            zone.appendChild(slotDiv);
+            return;
+        }
+
+        const ratio = cust.patience / cust.maxPatience;
+        let timerClass = '';
+        let barColor = '#4cd137';
+        if (cust.patience <= 45) {
+            timerClass = 'danger';
+            barColor = '#ff3b5c';
+        } else if (cust.patience <= 90) {
+            timerClass = 'warn';
+            barColor = '#ff9800';
+        }
+
+        const carriedIds = state.carriedDrinks.map(d => d.drinkId);
+        const hasAnyMatch = cust.items.some(item => carriedIds.includes(item.drinkId));
+
+        const tempCarried = [...carriedIds];
+        const chipsHTML = cust.items.map(item => {
+            const matchIdx = tempCarried.indexOf(item.drinkId);
+            let readyClass = '';
+            if (matchIdx !== -1) {
+                readyClass = 'ready-to-serve';
+                tempCarried.splice(matchIdx, 1);
+            }
+            return `<span class="order-chip ${readyClass}">${item.short}</span>`;
+        }).join('');
+
+        const regularHeaderHTML = cust.isRegular
+            ? `<div class="regular-badge">⭐ STÁLY ZÁKAZNÍK (2× TIP)</div>
+               <div class="regular-quote">${cust.quote}</div>`
+            : '';
+
+        const card = document.createElement('div');
+        card.className = `customer-card ${cust.isRegular ? 'is-regular' : ''} ${hasAnyMatch ? 'highlight-match' : ''}`;
+        card.innerHTML = `
+            <div class="order-bubble">
+                ${regularHeaderHTML}
+                <div class="customer-header">
+                    <span>${cust.isRegular ? '👑 ' : ''}${cust.name}</span>
+                    <span class="patience-timer ${timerClass}">${cust.patience}s</span>
+                </div>
+                <div class="patience-bar-bg">
+                    <div class="patience-bar-fill" style="width: ${ratio * 100}%; background: ${barColor};"></div>
+                </div>
+                <div class="order-items">${chipsHTML}</div>
+            </div>
+            <div class="customer-avatar">
+                ${getCustomerAvatarSVG(cust.avatarIdx, ratio, cust.isRegular)}
+            </div>
+        `;
+
+        card.addEventListener('click', (e) => handleServeCustomer(idx, e));
+        slotDiv.appendChild(card);
+        zone.appendChild(slotDiv);
+    });
+}
+
+function handleServeCustomer(slotIdx, event) {
+    const cust = state.customers[slotIdx];
+    if (!cust) return;
+
+    if (state.carriedDrinks.length === 0) {
+        sfx.playError();
+        setStatus(`Nemáš žiadny pripravený nápoj pre hosťa (${cust.name})!`);
+        return;
+    }
+
+    let deliveredCount = 0;
+    let earnedFromDelivery = 0;
+    let tipFromDelivery = 0;
+    let perfectCount = 0;
+
+    for (let i = cust.items.length - 1; i >= 0; i--) {
+        const needed = cust.items[i];
+        const carriedIdx = state.carriedDrinks.findIndex(d => d.drinkId === needed.drinkId);
+
+        if (carriedIdx !== -1) {
+            const servedDrink = state.carriedDrinks.splice(carriedIdx, 1)[0];
+            cust.items.splice(i, 1);
+            deliveredCount++;
+            earnedFromDelivery += servedDrink.price;
+
+            if (servedDrink.quality === 'perfect') perfectCount++;
+
+            const speedBonus = (cust.patience / cust.maxPatience) * 0.60;
+            const qualityBonus = servedDrink.quality === 'perfect' ? 0.40 : 0.05;
+            const regularMultiplier = cust.isRegular ? 2 : 1;
+            tipFromDelivery += (speedBonus + qualityBonus) * regularMultiplier;
+        }
+    }
+
+    if (deliveredCount === 0) {
+        sfx.playError();
+        setStatus(`${cust.name} si neobjednal nič z toho, čo máš na pulte!`);
+        return;
+    }
+
+    state.earnedMoney += earnedFromDelivery;
+    state.tipsMoney += tipFromDelivery;
+
+    const moodGain = cust.isRegular ? (8 + perfectCount * 3) : (2 + perfectCount);
+    state.moodScore = Math.min(200, state.moodScore + moodGain);
+
+    if (cust.isRegular) {
+        sfx.playFanfare();
+    } else {
+        sfx.playCoin();
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const toastLabel = cust.isRegular
+        ? `⭐ +${earnedFromDelivery.toFixed(2)}€ (+${tipFromDelivery.toFixed(2)}€ 2×TIP | +${moodGain}% NÁLADA)`
+        : `+${earnedFromDelivery.toFixed(2)}€ (+${tipFromDelivery.toFixed(2)}€ tip)`;
+
+    spawnFloatingToast(
+        toastLabel,
+        rect.left + rect.width / 2,
+        rect.top,
+        cust.isRegular ? '#ff6b81' : '#ffcc00'
+    );
+
+    if (cust.items.length === 0) {
+        state.servedCount++;
+        if (cust.isRegular) {
+            setStatus(`⭐ Stály zákazník ${cust.name} je nadšený! Získal si 2× sprepitné a +${moodGain}% dobrej nálady!`);
+        } else {
+            setStatus(`Skvelá práca! ${cust.name} je kompletne obslúžený (stoly: ${state.servedCount}).`);
+        }
+        state.customers[slotIdx] = null;
+
+        if (state.servedCount > 3 && !state.milestoneShown) {
+            state.milestoneShown = true;
+            setTimeout(() => {
+                sfx.playFanfare();
+                document.getElementById('reward-tips-val').textContent = `${state.tipsMoney.toFixed(2)}€`;
+                document.getElementById('reward-mood-val').textContent = `${state.moodScore}%`;
+                document.getElementById('milestone-modal').classList.remove('hidden');
+            }, 650);
+        }
+
+        setTimeout(() => {
+            if (state.customers.filter(Boolean).length < 4) {
+                spawnCustomer();
+            }
+        }, 1800);
+    } else {
+        setStatus(`Odovzdané (${deliveredCount} ks). ${cust.name} ešte čaká na zvyšok objednávky.`);
+    }
+
+    updateStatsUI();
+    renderTray();
+    renderCustomers();
+}
+
+// --- 7. VÝČAP A MINIHRA ČAPOVANIA ---
+function renderTaps() {
+    const grid = document.getElementById('taps-grid');
+    grid.innerHTML = '';
+
+    TAPS_MENU.forEach(tap => {
+        const btn = document.createElement('button');
+        btn.className = 'tap-btn';
+        btn.dataset.tapId = tap.id;
+        btn.innerHTML = `
+            <span class="tap-handle" style="background:${tap.color};"></span>
+            <span class="tap-name">${tap.short}</span>
+            <span class="tap-price">${tap.price.toFixed(2)}€</span>
+        `;
+        btn.addEventListener('click', () => handleTapClick(tap));
+        grid.appendChild(btn);
+    });
+}
+
+function handleTapClick(tap) {
+    if (state.tapping.active) {
+        stopTapping();
+        return;
+    }
+
+    if (state.carriedDrinks.length >= getMaxCapacity()) {
+        sfx.playError();
+        setStatus('Nemáš voľné miesto v rukách ani na tácke!');
+        return;
+    }
+
+    state.tapping.active = true;
+    state.tapping.drink = tap;
+    state.tapping.progress = 0;
+
+    document.querySelectorAll('.tap-btn').forEach(b => {
+        b.classList.toggle('tapping-active', b.dataset.tapId === tap.id);
+    });
+
+    document.getElementById('tap-current-name').textContent = `Čapujem: ${tap.name}`;
+    document.getElementById('btn-stop-tap').disabled = false;
+    setStatus(`Čapuješ ${tap.name} — klikni na ZASTAVIŤ v zelenej zóne!`);
+
+    let tickCounter = 0;
+    state.tapping.timerId = setInterval(() => {
+        state.tapping.progress += 2.2;
+        tickCounter++;
+        if (tickCounter % 3 === 0) {
+            sfx.playPourTick(state.tapping.progress);
+        }
+
+        if (state.tapping.progress >= 100) {
+            state.tapping.progress = 100;
+            updateTappingGauge();
+            stopTapping();
+            return;
+        }
+        updateTappingGauge();
+    }, 35);
+}
+
+function updateTappingGauge() {
+    const pct = Math.round(state.tapping.progress);
+    document.getElementById('tap-gauge-fill').style.width = `${pct}%`;
+    document.getElementById('tap-percent').textContent = `${pct}%`;
+}
+
+function stopTapping() {
+    if (!state.tapping.active) return;
+
+    clearInterval(state.tapping.timerId);
+    const pct = state.tapping.progress;
+    const drink = state.tapping.drink;
+
+    state.tapping.active = false;
+    state.tapping.drink = null;
+    state.tapping.timerId = null;
+
+    document.querySelectorAll('.tap-btn').forEach(b => b.classList.remove('tapping-active'));
+    document.getElementById('btn-stop-tap').disabled = true;
+
+    if (pct < 20) {
+        sfx.playError();
+        setStatus('Zastavil si príliš skoro, pohár zostal takmer prázdny!');
+        resetGaugeDelayed();
+        return;
+    }
+
+    const isPerfect = pct >= 68 && pct <= 88;
+    const quality = isPerfect ? 'perfect' : 'foamy';
+
+    const added = addDrinkToCarrier({
+        ...drink,
+        quality: quality
+    });
+
+    if (added) {
+        if (isPerfect) {
+            sfx.playPerfect();
+            setStatus(`Perfektná miera a pena! ${drink.name} je pripravený na pulte.`);
+        } else {
+            sfx.playClick();
+            setStatus(pct > 88 ? `Trochu pretiekla pena, ale ${drink.name} je hotový.` : `Trochu menej piva, ${drink.name} je pripravený.`);
+        }
+    }
+
+    resetGaugeDelayed();
+}
+
+function resetGaugeDelayed() {
+    setTimeout(() => {
+        if (!state.tapping.active) {
+            document.getElementById('tap-gauge-fill').style.width = '0%';
+            document.getElementById('tap-percent').textContent = '0%';
+            document.getElementById('tap-current-name').textContent = 'Vyber pípu hore...';
+        }
+    }, 550);
+}
+
+// --- 8. MIEŠACÍ PULT ---
+function renderIngredients() {
+    const grid = document.getElementById('ingredients-grid');
+    grid.innerHTML = '';
+
+    INGREDIENTS.forEach(ing => {
+        const btn = document.createElement('button');
+        btn.className = 'ing-btn';
+        btn.innerHTML = `
+            <span class="ing-icon">${ing.icon}</span>
+            <span>${ing.name}</span>
+        `;
+        btn.addEventListener('click', () => handleIngredientSelect(ing));
+        grid.appendChild(btn);
+    });
+}
+
+function handleIngredientSelect(ing) {
+    if (state.shaker.length >= 2) {
+        sfx.playError();
+        setStatus('Šejker už obsahuje 2 suroviny! Klikni na NAMIEŠAŤ alebo ho vyprázdni.');
+        return;
+    }
+
+    sfx.playClick();
+    state.shaker.push(ing.id);
+    updateShakerUI();
+}
+
+function updateShakerUI() {
+    const s1 = INGREDIENTS.find(i => i.id === state.shaker[0]);
+    const s2 = INGREDIENTS.find(i => i.id === state.shaker[1]);
+    document.getElementById('shaker-slot-1').textContent = s1 ? s1.name : '---';
+    document.getElementById('shaker-slot-2').textContent = s2 ? s2.name : '---';
+}
+
+function handleMixDrink() {
+    if (state.shaker.length < 2) {
+        sfx.playError();
+        setStatus('Vyber presne 2 suroviny do šejkra (pozri Receptár).');
+        return;
+    }
+
+    const sortedSelected = [...state.shaker].sort().join('+');
+    const matchedRecipe = MIXED_DRINKS.find(recipe => {
+        return [...recipe.ingredients].sort().join('+') === sortedSelected;
+    });
+
+    if (!matchedRecipe) {
+        sfx.playError();
+        setStatus('Táto kombinácia nie je v receptári HeartCore Pubu! Skús znova.');
+        state.shaker = [];
+        updateShakerUI();
+        return;
+    }
+
+    const added = addDrinkToCarrier({
+        ...matchedRecipe,
+        quality: 'perfect'
+    });
+
+    if (added) {
+        sfx.playMix();
+        setStatus(`Namiešaný drink ${matchedRecipe.name} (${matchedRecipe.price.toFixed(2)}€) je pripravený!`);
+        state.shaker = [];
+        updateShakerUI();
+    }
+}
+
+// --- 9. INICIALIZÁCIA A ČASOVAČE ---
+function startShiftGameplay() {
+    document.getElementById('rules-modal').classList.add('hidden');
+    if (state.gameStarted) return;
+
+    state.gameStarted = true;
+    sfx.playFanfare();
+    spawnCustomer();
+    setTimeout(() => spawnCustomer(), 900);
+    setStatus('Smena v HeartCore Pube začala! Prví hostia čakajú pri bare.');
+}
+
+function initGame() {
+    renderTaps();
+    renderIngredients();
+    renderTray();
+    renderCustomers();
+    updateStatsUI();
+
+    document.getElementById('btn-stop-tap').addEventListener('click', stopTapping);
+
+    document.getElementById('btn-toggle-tray').addEventListener('click', () => {
+        if (state.hasTray && state.carriedDrinks.length > 2) {
+            sfx.playError();
+            setStatus('Na tácke máš viac ako 2 nápoje! Najprv ich roznos, kým tácku odložíš.');
+            return;
+        }
+        state.hasTray = !state.hasTray;
+        sfx.playClick();
+        renderTray();
+    });
+
+    document.getElementById('btn-trash-mode').addEventListener('click', () => {
+        if (state.carriedDrinks.length === 0) {
+            sfx.playError();
+            setStatus('Na pulte ani na tácke nemáš žiadny nápoj na vyliatie.');
+            return;
+        }
+        const removed = state.carriedDrinks.pop();
+        sfx.playTrash();
+        setStatus(`Vylial si posledný nápoj (${removed.name}) do drezu.`);
+        renderTray();
+        renderCustomers();
+    });
+
+    document.getElementById('btn-clear-shaker').addEventListener('click', () => {
+        state.shaker = [];
+        sfx.playClick();
+        updateShakerUI();
+        setStatus('Šejker je prázdny.');
+    });
+
+    document.getElementById('btn-mix-drink').addEventListener('click', handleMixDrink);
+
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+        sfx.enabled = !sfx.enabled;
+        e.currentTarget.textContent = sfx.enabled ? '🔊 ZVUK' : '🔇 TICHO';
+        if (sfx.enabled) sfx.playClick();
+    });
+
+    document.getElementById('btn-help').addEventListener('click', () => {
+        sfx.playClick();
+        document.getElementById('help-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-close-help').addEventListener('click', () => {
+        sfx.playClick();
+        document.getElementById('help-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-rules').addEventListener('click', () => {
+        sfx.playClick();
+        document.getElementById('rules-modal').classList.remove('hidden');
+    });
+
+    // Krok 1: Úvodný pozdrav
+    document.getElementById('btn-intro-yes').addEventListener('click', () => {
+        sfx.playClick();
+        document.getElementById('intro-modal').classList.add('hidden');
+        document.getElementById('rules-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-intro-wait').addEventListener('click', () => {
+        sfx.playClick();
+        document.getElementById('intro-wait-msg').textContent = 'Žiadny zhon, daj si chvíľku pohodu a keď budeš pripravený, klikni na „Áno, som pripravený!“ 😊';
+    });
+
+    // Krok 2: Prejsť k hre
+    document.getElementById('btn-start-shift').addEventListener('click', startShiftGameplay);
+
+    // Modálne okno odmeny (po viac ako 3 stoloch)
+    document.getElementById('btn-continue-shift').addEventListener('click', () => {
+        sfx.playClick();
+        document.getElementById('milestone-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-milestone-rules').addEventListener('click', () => {
+        sfx.playClick();
+        document.getElementById('milestone-modal').classList.add('hidden');
+        document.getElementById('rules-modal').classList.remove('hidden');
+    });
+
+    // Hlavná slučka trpezlivosti zákazníkov (každú 1 sekundu)
+    setInterval(() => {
+        if (!state.gameStarted) return;
+
+        let changed = false;
+        state.customers.forEach((cust, idx) => {
+            if (!cust) return;
+            cust.patience--;
+            changed = true;
+
+            if (cust.patience <= 0) {
+                sfx.playError();
+                const moodLoss = cust.isRegular ? 15 : 8;
+                state.moodScore = Math.max(0, state.moodScore - moodLoss);
+                setStatus(`${cust.name} sa nedočkal objednávky a odišiel (-${moodLoss}% nálady).`);
+                state.customers[idx] = null;
+                updateStatsUI();
+
+                setTimeout(() => {
+                    if (state.customers.filter(Boolean).length < 4) {
+                        spawnCustomer();
+                    }
+                }, 2000);
+            }
+        });
+
+        if (changed) renderCustomers();
+    }, 1000);
+
+    // Pravidelný príchod nových zákazníkov
+    setInterval(() => {
+        if (!state.gameStarted) return;
+        const activeCount = state.customers.filter(Boolean).length;
+        if (activeCount < 3) {
+            spawnCustomer();
+        }
+    }, 7500);
+}
+
+window.addEventListener('DOMContentLoaded', initGame);
+</script>
+</body>
+</html>
